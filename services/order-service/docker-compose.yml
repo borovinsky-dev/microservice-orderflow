@@ -1,0 +1,40 @@
+name: order-service
+
+services:
+  order-database:
+    container_name: order_db
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  order-backend:
+    container_name: order_backend
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    ports:
+      - "8001:8000"
+    env_file:
+      - ./app/.env
+    environment:
+      db_url: postgresql+asyncpg://${DB_USER}:${DB_PASS}@order-database:5432/${DB_NAME}
+      catalog_service_url: http://catalog-backend:8000
+    depends_on:
+      - order-database
+    networks:
+      - default
+      - orderflow
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  orderflow:
+    name: orderflow
+    external: true

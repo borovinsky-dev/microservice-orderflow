@@ -1,9 +1,9 @@
 name: catalog-service
 
 services:
-  database:
+  catalog-database:
+    container_name: catalog_db
     image: postgres:16-alpine
-    container_name: db
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
@@ -12,9 +12,12 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - orderflow
 
-  backend:
-    container_name: backend
+  catalog-backend:
+    container_name: catalog_backend
+
     build:
       context: .
       dockerfile: app/Dockerfile
@@ -23,10 +26,16 @@ services:
     env_file:
       - ./app/.env
     environment:
-      db_url: postgresql+asyncpg://${DB_USER}:${DB_PASS}@database:5432/${DB_NAME}
+      db_url: postgresql+asyncpg://${DB_USER}:${DB_PASS}@catalog-database:5432/${DB_NAME}
     depends_on:
-      - database
+      - catalog-database
     restart: unless-stopped
+    networks:
+      - orderflow
 
 volumes:
   postgres_data:
+
+networks:
+  orderflow:
+    name: orderflow
