@@ -2,8 +2,7 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-env_path = Path(__file__).resolve().parents[1]
-env_file = env_path / ".env"
+env_file = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):

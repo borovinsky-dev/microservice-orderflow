@@ -1,0 +1,32 @@
+services:
+  payment-database:
+    container_name: payment_db
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    ports:
+      - "5435:5432"
+    volumes:
+      - payment_postgres_data:/var/lib/postgresql/data
+
+  payment-backend:
+    container_name: payment_backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8000"
+    env_file:
+      - ./.env
+    environment:
+      DB_URL: postgresql+asyncpg://${DB_USER}:${DB_PASS}@payment-database:5432/${DB_NAME}
+      RABBITMQ_URL: ${RABBITMQ_URL_DOCKER}
+    depends_on:
+      - payment-database
+      - rabbitmq
+    restart: unless-stopped
+
+volumes:
+  payment_postgres_data:

@@ -3,12 +3,19 @@ from app.schemas.order import OrderResponse, OrderCreate
 from app.clients.catalog_client import CatalogClient
 from app.models.order import Order
 from app.models.order_item import OrderItem
+from app.clients.payment_client import PaymentClient
 
 
 class OrderService:
-    def __init__(self, order_repo: OrderRepository, catalog_client: CatalogClient):
+    def __init__(
+        self,
+        order_repo: OrderRepository,
+        catalog_client: CatalogClient,
+        payment_client: PaymentClient,
+    ):
         self.repo = order_repo
         self.catalog_client = catalog_client
+        self.payment_client = payment_client
 
     async def create(self, order_data: OrderCreate) -> OrderResponse:
         if not order_data.items:
@@ -42,6 +49,12 @@ class OrderService:
 
         created_order = await self.repo.create(order)
         await self.repo.session.commit()
+
+        await self.payment_client.create_payment(
+            order_id=created_order.id,
+            user_id=created_order.user_id,
+            amount=created_order.total_amount,
+        )
 
         return OrderResponse.model_validate(created_order)
 
