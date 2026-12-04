@@ -21,5 +21,4 @@ class OrderResponse(BaseModel):
 class OrderCreate(BaseModel):
     """Создание заказа и добавление в него продуктов"""
 
-    user_id: str
     items: list[ItemCreate]

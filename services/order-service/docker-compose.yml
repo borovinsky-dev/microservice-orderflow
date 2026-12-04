@@ -16,7 +16,7 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "8001:8000"
+      - "8003:8000"
     env_file:
       - ./.env
     environment:
@@ -25,9 +25,12 @@ services:
       PAYMENT_SERVICE_URL: http://payment-backend:8000
       RABBITMQ_URL: ${RABBITMQ_URL_DOCKER}
     depends_on:
-      - order-database
-      - payment-backend
-      - rabbitmq
+      order-database:
+        condition: service_started
+      payment-backend:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

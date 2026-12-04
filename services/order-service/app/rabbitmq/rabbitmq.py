@@ -26,7 +26,9 @@ async def start_payment_consumer(
         type=aio_pika.ExchangeType.DIRECT,
         durable=True,
     )
+
     queue = await channel.declare_queue(queue_name, durable=True)
+
     await queue.bind(exchange, routing_key=routing_key)
 
     async def handle_payment_event(message: aio_pika.IncomingMessage) -> None:

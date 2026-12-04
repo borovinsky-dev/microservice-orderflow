@@ -2,6 +2,8 @@ include:
   - path: services/catalog-service/docker-compose.yml
   - path: services/order-service/docker-compose.yml
   - path: services/payment-service/docker-compose.yml
+  - path: services/auth-service/docker-compose.yml
+  - path: services/api-gateway/docker-compose.yml
 
 services:
   rabbitmq:
@@ -15,6 +17,12 @@ services:
       - "15672:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
 volumes:
   rabbitmq_data:

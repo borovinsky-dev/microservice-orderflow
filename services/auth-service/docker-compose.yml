@@ -1,0 +1,30 @@
+services:
+  auth-database:
+    container_name: auth_db
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    ports:
+      - "5434:5432"
+    volumes:
+      - auth_postgres_data:/var/lib/postgresql/data
+
+  auth-backend:
+    container_name: auth_backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8000"
+    env_file:
+      - ./.env
+    environment:
+      DB_URL: postgresql+asyncpg://${DB_USER}:${DB_PASS}@auth-database:5432/${DB_NAME}
+    depends_on:
+      - auth-database
+    restart: unless-stopped
+
+volumes:
+  auth_postgres_data:

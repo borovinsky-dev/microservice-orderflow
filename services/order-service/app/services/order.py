@@ -17,7 +17,11 @@ class OrderService:
         self.catalog_client = catalog_client
         self.payment_client = payment_client
 
-    async def create(self, order_data: OrderCreate) -> OrderResponse:
+    async def create(
+        self,
+        order_data: OrderCreate,
+        user_id: str,
+    ) -> OrderResponse:
         if not order_data.items:
             raise ValueError("An order must contain at least one item")
 
@@ -41,7 +45,7 @@ class OrderService:
             total_amount += catalog_item.price * requested_item.quantity
 
         order = Order(
-            user_id=order_data.user_id,
+            user_id=user_id,
             status="created",
             total_amount=total_amount,
             items=order_items,
@@ -58,8 +62,8 @@ class OrderService:
 
         return OrderResponse.model_validate(created_order)
 
-    async def get(self, order_id: str) -> OrderResponse | None:
-        order = await self.repo.get_by_id(order_id)
+    async def get(self, order_id: str, user_id: str) -> OrderResponse | None:
+        order = await self.repo.get_by_id_and_user_id(order_id, user_id)
         if order is None:
             return None
         return OrderResponse.model_validate(order)

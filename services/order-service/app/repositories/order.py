@@ -18,3 +18,18 @@ class OrderRepository:
         self.session.add(order)
         await self.session.flush()
         return order
+
+    async def get_by_id_and_user_id(
+        self,
+        order_id: str,
+        user_id: str,
+    ) -> Order | None:
+        result = await self.session.execute(
+            select(Order)
+            .options(selectinload(Order.items))
+            .where(
+                Order.id == order_id,
+                Order.user_id == user_id,
+            )
+        )
+        return result.scalar_one_or_none()

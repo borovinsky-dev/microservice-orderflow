@@ -9,6 +9,7 @@ from app.api.order import router as order_router
 from app.core.config import settings
 from app.rabbitmq.rabbitmq import start_payment_consumer
 
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
@@ -18,12 +19,14 @@ async def lifespan(app: FastAPI):
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
 
+    logger.info("Starting RabbitMQ consumer")
     rabbit_connection, payment_queue, consumer_tag = await start_payment_consumer(
         rabbitmq_url=settings.rabbitmq_url,
         exchange_name=settings.payment_exchange_name,
         routing_key=settings.payment_success_routing_key,
         queue_name=settings.payment_queue_name,
     )
+    logger.info("RabbitMQ consumer successfully started")
     try:
         yield
     finally:

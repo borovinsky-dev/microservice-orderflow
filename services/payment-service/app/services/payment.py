@@ -28,7 +28,6 @@ class PaymentService:
         self,
         payment: PaymentResponseSchema,
         order_id: str,
-        user_id: str,
         amount: int,
         exchange: AbstractExchange,
     ) -> PaymentResponseSchema:
@@ -44,7 +43,6 @@ class PaymentService:
         event = {
             "event_id": str(uuid4()),
             "order_id": order_id,
-            "user_id": user_id,
             "status": "successed",
             "amount": amount,
         }
