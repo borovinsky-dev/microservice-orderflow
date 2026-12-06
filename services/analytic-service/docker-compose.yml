@@ -1,0 +1,35 @@
+services:
+  analytics:
+    build:
+      context: ./analytic-service
+      dockerfile: Dockerfile
+    container_name: analytics_service
+    restart: unless-stopped
+    env_file:
+      - ./analytic-service/.env
+    depends_on:
+      - kafka
+      - mongodb
+    networks:
+      - orderflow
+
+  mongodb:
+    image: mongo:8
+    container_name: analytics_mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: analytics
+      MONGO_INITDB_ROOT_PASSWORD: analytics
+    ports:
+      - "21017:27017"
+    volumes:
+      - analytics_mongodb_data:/data/db
+    networks:
+      - orderflow
+
+volumes:
+  analytics_mongodb_data:
+
+networks:
+  orderflow:
+    external: true

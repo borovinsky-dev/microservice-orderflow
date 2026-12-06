@@ -4,7 +4,9 @@ include:
   - path: services/payment-service/docker-compose.yml
   - path: services/auth-service/docker-compose.yml
   - path: services/api-gateway/docker-compose.yml
-
+  - path: frontend/docker-compose.yml
+  - path: infra/docker-compose.yml
+  - path: services/analytic-service/docker-compose.yml
 services:
   rabbitmq:
     image: rabbitmq:4.4-management
