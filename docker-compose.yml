@@ -5,30 +5,12 @@ include:
   - path: services/auth-service/docker-compose.yml
   - path: services/api-gateway/docker-compose.yml
   - path: frontend/docker-compose.yml
-  - path: infra/docker-compose.yml
+  - path: infra/kafka/docker-compose.yml
+  - path: infra/rabbitmq/docker-compose.yml
+  - path: infra/nginx/docker-compose.yml
   - path: services/analytic-service/docker-compose.yml
-services:
-  rabbitmq:
-    image: rabbitmq:4.4-management
-    container_name: rabbitmq
-    environment:
-      RABBITMQ_DEFAULT_USER: orderflow
-      RABBITMQ_DEFAULT_PASS: orderflow
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-    healthcheck:
-      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
-
-volumes:
-  rabbitmq_data:
 
 networks:
-  default:
+  orderflow:
     name: orderflow
+    external: true

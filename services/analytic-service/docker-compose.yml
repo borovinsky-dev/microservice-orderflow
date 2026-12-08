@@ -1,12 +1,12 @@
 services:
   analytics:
     build:
-      context: ./analytic-service
+      context: .
       dockerfile: Dockerfile
     container_name: analytics_service
     restart: unless-stopped
     env_file:
-      - ./analytic-service/.env
+      - ./.env
     depends_on:
       - kafka
       - mongodb
@@ -33,3 +33,4 @@ volumes:
 networks:
   orderflow:
     external: true
+    name: orderflow

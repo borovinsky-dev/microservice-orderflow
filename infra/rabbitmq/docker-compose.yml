@@ -1,0 +1,29 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4.4-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - orderflow
+    restart: unless-stopped
+
+volumes:
+  rabbitmq_data:
+
+networks:
+  orderflow:
+    external: true
+    name: orderflow

@@ -10,6 +10,8 @@ services:
       - "5435:5432"
     volumes:
       - payment_postgres_data:/var/lib/postgresql/data
+    networks:
+      - orderflow
 
   payment-backend:
     container_name: payment_backend
@@ -28,7 +30,14 @@ services:
         condition: service_started
       rabbitmq:
         condition: service_healthy
+    networks:
+      - orderflow
     restart: unless-stopped
 
 volumes:
   payment_postgres_data:
+
+networks:
+  orderflow:
+    external: true
+    name: orderflow

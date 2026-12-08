@@ -37,7 +37,7 @@ async def lifespan(app: FastAPI):
 
         logger.info("Connecting Kafka Producer")
 
-        kafka_producer = await create_kafka_producer()
+        kafka_producer = create_kafka_producer()
         await kafka_producer.start()
 
         app.state.rabbitmq_connection = rabbitmq_connection

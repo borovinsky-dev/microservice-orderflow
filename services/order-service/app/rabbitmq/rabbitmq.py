@@ -43,7 +43,7 @@ async def start_payment_consumer(
                     logger.error("Payment event references missing order %s", order_id)
                     return
 
-                if payment_status == "successed":
+                if payment_status == "succeeded":
                     order.status = "paid"
                 elif payment_status == "failed":
                     order.status = "payment_failed"

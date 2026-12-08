@@ -19,9 +19,7 @@ async def main():
         logger.info("MongoDB connection established")
 
         # Получаем коллекцию для аналитических событий
-        collection = mongodb_client[settings.mongodb_database][
-            settings.mongodb_collection
-        ]
+        collection = mongodb_client[settings.mongo_database][settings.mongo_collection]
 
         # Запускаем Kafka Consumer
         logger.info("Starting Kafka consumer")

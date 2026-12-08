@@ -10,6 +10,8 @@ services:
       - "5434:5432"
     volumes:
       - auth_postgres_data:/var/lib/postgresql/data
+    networks:
+      - orderflow
 
   auth-backend:
     container_name: auth_backend
@@ -24,7 +26,14 @@ services:
       DB_URL: postgresql+asyncpg://${DB_USER}:${DB_PASS}@auth-database:5432/${DB_NAME}
     depends_on:
       - auth-database
+    networks:
+      - orderflow
     restart: unless-stopped
 
 volumes:
   auth_postgres_data:
+
+networks:
+  orderflow:
+    external: true
+    name: orderflow

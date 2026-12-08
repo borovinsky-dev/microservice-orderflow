@@ -10,6 +10,9 @@ services:
       - "5433:5432"
     volumes:
       - order_postgres_data:/var/lib/postgresql/data
+    networks:
+      - orderflow
+
   order-backend:
     container_name: order_backend
     build:
@@ -31,7 +34,14 @@ services:
         condition: service_started
       rabbitmq:
         condition: service_healthy
+    networks:
+      - orderflow
     restart: unless-stopped
 
 volumes:
   order_postgres_data:
+
+networks:
+  orderflow:
+    external: true
+    name: orderflow

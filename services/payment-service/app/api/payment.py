@@ -33,4 +33,5 @@ async def create(
         order_id=payment_create.order_id,
         amount=payment_create.amount,
         exchange=request.app.state.payment_exchange,
+        kafka_producer=request.app.state.kafka_producer,
     )

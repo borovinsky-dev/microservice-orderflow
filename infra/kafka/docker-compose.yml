@@ -1,0 +1,21 @@
+services:
+  kafka:
+    image: apache/kafka:latest
+    container_name: kafka
+    env_file:
+      - .env
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - orderflow
+    restart: unless-stopped
+
+volumes:
+  kafka_data:
+
+networks:
+  orderflow:
+    external: true
+    name: orderflow

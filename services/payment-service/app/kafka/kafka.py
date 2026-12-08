@@ -7,7 +7,7 @@ from app.core.config import settings
 
 def create_kafka_producer() -> AIOKafkaProducer:
     return AIOKafkaProducer(
-        bootstrap_servers=settings.kafka_bootstrap_server,
+        bootstrap_servers=settings.kafka_bootstrap_servers,
     )
 
 

@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     payment_success_routing_key: str
     payment_exchange_name: str
 
-    kafka_bootstrap_server: str
+    kafka_bootstrap_servers: str
     kafka_analytic_payment_topic: str
 
     model_config = SettingsConfigDict(

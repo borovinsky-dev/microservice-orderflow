@@ -1,9 +1,7 @@
 from pymongo import AsyncMongoClient
 
-from config import settings
+from app.config import settings
 
 mongodb_client = AsyncMongoClient[Any](settings.mongodb_url)
 
-events_collection = mongodb_client[settings.mongodb_database][
-    settings.mongodb_collection
-]
+events_collection = mongodb_client[settings.mongo_database][settings.mongo_collection]

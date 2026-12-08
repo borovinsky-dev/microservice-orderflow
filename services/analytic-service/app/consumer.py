@@ -1,6 +1,6 @@
 from pymongo.asynchronous.collection import AsyncCollection
 from aiokafka import AIOKafkaConsumer, ConsumerRecord
-from config import settings
+from app.config import settings
 
 
 async def save_event(
@@ -13,8 +13,8 @@ async def save_event(
 
 async def consume_events(collection: AsyncCollection):
     consumer = AIOKafkaConsumer(
-        settings.kafka_topic,
-        bootstrap_servers=settings.kafka_bootstrap_servers,
+        settings.kafka_payment_topic,
+        bootstrap_servers=settings.kafka_bootstrap_server,
         group_id="analytics-service",
     )
 
