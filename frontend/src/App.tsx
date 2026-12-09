@@ -364,7 +364,7 @@ async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 async function fetchProducts(): Promise<Product[]> {
-  const payload = await apiRequest<unknown>('/products')
+  const payload = await apiRequest<unknown>('/products/all')
   return extractProductList(payload).map(normalizeProduct)
 }
 
@@ -397,7 +397,7 @@ async function createOrder(
     })),
   }
 
-  const response = await apiRequest<unknown>('/orders', {
+  const response = await apiRequest<unknown>('/orders/create', {
     method: 'POST',
     headers: { Authorization: `Bearer ${accessToken}` },
     body: JSON.stringify(payload),
@@ -411,9 +411,12 @@ async function fetchOrder(
   totalAmount: number,
   accessToken: string,
 ): Promise<OrderDetails> {
-  const response = await apiRequest<unknown>(`/orders/${encodeURIComponent(orderId)}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  })
+  const response = await apiRequest<unknown>(
+    `/orders/get/${encodeURIComponent(orderId)}`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  )
 
   return normalizeOrder(response, totalAmount, 'created')
 }
@@ -827,35 +830,35 @@ function App() {
           <div className="product-grid">
             {catalogLoading
               ? Array.from({ length: 4 }, (_, index) => (
-                  <div className="product-card skeleton" key={index} />
-                ))
+                <div className="product-card skeleton" key={index} />
+              ))
               : products.map((product) => {
-                  const quantity = selectedQuantities[product.id] ?? 0
+                const quantity = selectedQuantities[product.id] ?? 0
 
-                  return (
-                    <article className="product-card" key={product.id}>
-                      <div className="product-media">
-                        <img src={product.image} alt={product.name} />
-                        <span>{product.category}</span>
-                      </div>
+                return (
+                  <article className="product-card" key={product.id}>
+                    <div className="product-media">
+                      <img src={product.image} alt={product.name} />
+                      <span>{product.category}</span>
+                    </div>
 
-                      <div className="product-content">
-                        <div className="product-title-row">
-                          <h3>{product.name}</h3>
-                          {quantity > 0 ? <span className="quantity-badge">{quantity}</span> : null}
-                        </div>
-                        <p>{product.description}</p>
+                    <div className="product-content">
+                      <div className="product-title-row">
+                        <h3>{product.name}</h3>
+                        {quantity > 0 ? <span className="quantity-badge">{quantity}</span> : null}
                       </div>
+                      <p>{product.description}</p>
+                    </div>
 
-                      <div className="product-actions">
-                        <strong>{formatMoney(product.price)}</strong>
-                        <button type="button" onClick={() => changeQuantity(product.id, 1)}>
-                          В корзину
-                        </button>
-                      </div>
-                    </article>
-                  )
-                })}
+                    <div className="product-actions">
+                      <strong>{formatMoney(product.price)}</strong>
+                      <button type="button" onClick={() => changeQuantity(product.id, 1)}>
+                        В корзину
+                      </button>
+                    </div>
+                  </article>
+                )
+              })}
           </div>
 
           {!catalogLoading && !products.length ? (
